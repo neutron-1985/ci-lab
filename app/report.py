@@ -11,9 +11,3 @@ def summary(statuses):
 def unique(names):
     """Вернуть имена без повторов в порядке первого появления."""
     return list(dict.fromkeys(names))
-
-
-def with_status(check, status):
-    """Вернуть копию проверки с новым статусом."""
-    from copy import replace
-    return replace(check, status=status)

@@ -72,7 +72,7 @@ jobs:
       - id: pack
         run: |
           mkdir dist
-          python3 -m zipapp app -o dist/app.pyz
+          python3 scripts/build.py
           sum=$(sha256sum dist/app.pyz | cut -d' ' -f1)
           echo "sha256=$sum" >> "$GITHUB_OUTPUT"
           echo "Собран app.pyz, sha256: $sum"
@@ -110,7 +110,7 @@ jobs:
         run: |
           chmod -R go= app
           mkdir dist
-          python3 -m zipapp app -o dist/app.pyz
+          python3 scripts/build.py
           echo "$EXPECTED  dist/app.pyz" | sha256sum --check -
 
   select:

@@ -10,4 +10,4 @@ def summary(statuses):
 
 def unique(names):
     """Вернуть имена без повторов в порядке первого появления."""
-    return list(set(names))
+    return list(dict.fromkeys(names))

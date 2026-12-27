@@ -22,7 +22,8 @@ jobs:
         with:
           python-version: "3.13"
           tools: false
-      - run: python -m pip install --require-hashes --only-binary=:all: -r requirements-oidc.txt
+      - run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-oidc.txt
       - run: |
           OIDC_TOKEN=$(curl --fail --silent --show-error \
             -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \

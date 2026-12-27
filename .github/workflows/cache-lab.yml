@@ -1,0 +1,32 @@
+name: Cache lab
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tool:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}
+      - if: ${{ steps.cache.outputs.cache-hit != 'true' }}
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --require-hashes --only-binary=ruff -r requirements-dev.txt
+      - run: |
+          echo "в файле:     $(head -1 requirements-dev.txt)"
+          echo "установлено: $(.venv/bin/ruff --version)"

@@ -1,0 +1,50 @@
+name: Probe
+on:
+  pull_request:
+  pull_request_target:
+  workflow_dispatch:
+    inputs: {n: {type: string, default: "1"}}
+permissions: {contents: read}
+jobs:
+  ctx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "событие: $GITHUB_EVENT_NAME ref=$GITHUB_REF sha=$GITHUB_SHA wf=$GITHUB_WORKFLOW_SHA wref=$GITHUB_WORKFLOW_REF"
+  off:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps: [{run: "true"}]
+  mid:
+    needs: off
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps: [{run: "true"}]
+  last:
+    needs: mid
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps: [{run: "echo last"}]
+  exp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      matrix: {include: [{v: a, experimental: false}, {v: b, experimental: true}]}
+    steps: [{run: "test ${{ matrix.v }} = a"}]
+  show:
+    needs: [exp, off, mid]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps: [{env: {N: "${{ toJSON(needs) }}"}, run: 'echo "$N" | jq -c .'}]
+  dep:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: probe-env
+    concurrency: {group: probe, queue: max}
+    steps: [{run: "sleep 15"}]

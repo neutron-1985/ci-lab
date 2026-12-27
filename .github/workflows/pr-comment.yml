@@ -24,4 +24,16 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh pr comment "$(cat pr.txt)" --body-file text.txt
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$(wc -l < text.txt)" != 1 ] || ! grep -qxE 'Тестов в каталоге tests: [0-9]{1,6}' text.txt; then
+            echo "::error::Неожиданный текст отчёта"
+            exit 1
+          fi
+          number=$(gh pr list --state open --limit 200 --json number,headRefOid \
+            --jq "[.[] | select(.headRefOid == \"$HEAD_SHA\") | .number] | first // empty")
+          if [ -z "$number" ]; then
+            echo "::error::Нет открытого PR с этим commit"
+            exit 1
+          fi
+          gh pr comment "$number" --body-file text.txt

@@ -1,2 +1,1 @@
-ALTER TABLE checks ADD COLUMN source text NOT NULL;
-ALTER TABLE checks ALTER COLUMN source SET DEFAULT 'manual';
+ALTER TABLE checks ADD COLUMN source text NOT NULL DEFAULT 'manual';

@@ -27,3 +27,6 @@ jobs:
           echo "head SHA: $HEAD_SHA"
       - name: Тесты
         run: PYTHONPATH=app python3 -m unittest discover -s tests -v
+      - name: Заголовок
+        if: ${{ github.event_name == 'pull_request' }}
+        run: echo "Проверяем ${{ github.event.pull_request.title }}"

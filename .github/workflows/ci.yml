@@ -22,7 +22,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m compileall -q app tests
-      - run: sleep 120
 
   test:
     runs-on: ubuntu-24.04

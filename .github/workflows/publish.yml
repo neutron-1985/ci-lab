@@ -1,0 +1,36 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Версия, например 1.0.0
+        type: string
+        required: true
+      break_after_write:
+        description: Оборвать первую попытку сразу после записи
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/publish.sh
+      - if: ${{ inputs.break_after_write && github.run_attempt == 1 }}
+        run: |
+          echo "::error::Связь оборвалась: ответ не получен"
+          exit 1

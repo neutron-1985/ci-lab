@@ -129,8 +129,19 @@ jobs:
       - env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
-          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          echo "$NEEDS" | jq -e 'length > 0 and all(.[]; .result == "success")' > /dev/null
+          python3 - <<'PY'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
+          select = needs.get("select", {})
+          empty = select.get("result") == "success" and select["outputs"].get("services") == "[]"
+          bad = []
+          for name, job in needs.items():
+              print(name, job["result"])
+              ok = job["result"] == "success" or (name == "service-test" and job["result"] == "skipped" and empty)
+              if not ok:
+                  bad.append(name)
+          sys.exit(f"Не пройдены: {bad}" if bad else 0)
+          PY
 
   attest:
     needs: [build, gate]

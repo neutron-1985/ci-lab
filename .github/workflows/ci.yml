@@ -32,10 +32,16 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    name: test ${{ matrix.python }}
+    continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
       matrix:
         python: ["3.12", "3.13"]
+        experimental: [false]
+        include:
+          - python: "3.14"
+            experimental: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

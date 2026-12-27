@@ -1,0 +1,14 @@
+name: Target
+
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+
+jobs:
+  show:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "$GITHUB_EVENT_NAME $GITHUB_REF $GITHUB_SHA"

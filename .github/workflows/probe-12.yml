@@ -1,0 +1,41 @@
+name: Probe 12
+on:
+  pull_request:
+permissions: {}
+jobs:
+  first:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "машина: $(hostname) id=$(cut -c1-8 /etc/machine-id) boot=$(uptime -s)"
+          id; sudo -n id -un; ls -l /var/run/docker.sock
+          echo след | tee ~/left-behind
+  second:
+    needs: first
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "машина: $(hostname) id=$(cut -c1-8 /etc/machine-id) boot=$(uptime -s)"
+          ls ~/left-behind || echo "следа нет"
+          echo только-на-машине | sudo tee /root/host-only
+          docker run --rm -v /root:/r alpine:3 cat /r/host-only
+  in-container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    container:
+      image: python:3.13-alpine
+    steps:
+      - run: |
+          id -un; hostname
+          ls -l /var/run/docker.sock || echo "сокета нет"
+          mount | grep -E '__w|docker.sock' || true
+          python3 - <<'PY'
+          import http.client, socket, json
+          class C(http.client.HTTPConnection):
+              def connect(self):
+                  self.sock = socket.socket(socket.AF_UNIX); self.sock.connect("/var/run/docker.sock")
+          c = C("d"); c.request("GET", "/containers/json"); r = c.getresponse()
+          for x in json.loads(r.read()): print("вижу контейнер машины:", x["Image"], x["Names"])
+          PY

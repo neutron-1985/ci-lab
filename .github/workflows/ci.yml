@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
       - run: python -m pip install --require-hashes --only-binary=ruff -r requirements-dev.txt
       - run: ruff check .
 
@@ -81,8 +83,45 @@ jobs:
           echo "$EXPECTED  app.pyz" | sha256sum --check -
           test "$(python3 app.pyz)" = "api=up db=down"
 
+  select:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      services: ${{ steps.pick.outputs.services }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - id: pick
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            services=$(python3 scripts/select_services.py HEAD^1 HEAD)
+          else
+            services=$(python3 scripts/select_services.py)
+          fi
+          echo "services=$services" >> "$GITHUB_OUTPUT"
+          echo "Выбраны: $services"
+
+  service-test:
+    needs: select
+    if: ${{ needs.select.outputs.services != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.select.outputs.services) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          SERVICE: ${{ matrix.service }}
+        run: python3 -m unittest discover -s "services/$SERVICE" -v
+
   gate:
-    needs: [lint, test, build, smoke]
+    needs: [lint, test, build, smoke, select, service-test]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5

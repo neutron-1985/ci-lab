@@ -125,6 +125,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
       - id: pick
+        shell: bash
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             python3 scripts/select_services.py HEAD^1 HEAD | tee -a "$GITHUB_OUTPUT"

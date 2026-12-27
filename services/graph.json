@@ -1,5 +1,5 @@
 {
   "api": ["shared"],
-  "billing": [],
+  "billing": ["services/api"],
   "worker": ["shared"]
 }

@@ -31,15 +31,16 @@ jobs:
         if: ${{ inputs.case == 'b' }}
         run: |
           echo "Жду базу данных"
-          until test -e /tmp/db-ready; do sleep 5; done
+          for _ in $(seq 6); do
+            if test -e /tmp/db-ready; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::База не ответила за 30 секунд"
+          exit 1
       - name: Проверка отчёта с журналом
         if: ${{ inputs.case == 'c' }}
+        shell: bash
         run: python3 -c 'from report import summary; print(summary({}))' 2>&1 | tee report.txt
-      - name: Создание метки
-        if: ${{ inputs.case == 'd' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/labels" -f name=ci-probe -f color=ededed
       - name: Загрузка справочника
         if: ${{ inputs.case == 'e' }}
         run: |

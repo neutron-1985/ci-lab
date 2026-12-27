@@ -97,6 +97,22 @@ jobs:
           echo "$EXPECTED  app.pyz" | sha256sum --check -
           test "$(python3 app.pyz)" = "api=up db=down"
 
+  rebuild:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          EXPECTED: ${{ needs.build.outputs.sha256 }}
+        run: |
+          chmod -R go= app
+          mkdir dist
+          python3 -m zipapp app -o dist/app.pyz
+          echo "$EXPECTED  dist/app.pyz" | sha256sum --check -
+
   select:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -156,7 +172,7 @@ jobs:
           retention-days: 1
 
   gate:
-    needs: [lint, test, integration, build, smoke, select, service-test]
+    needs: [lint, test, integration, build, rebuild, smoke, select, service-test]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5

@@ -22,6 +22,6 @@ def latest():
     text = query("""
         SELECT coalesce(json_object_agg(service, status), '{}')
         FROM (SELECT DISTINCT ON (service) service, status
-              FROM checks ORDER BY service, id ASC) AS last;
+              FROM checks ORDER BY service, id DESC) AS last;
     """)
     return json.loads(text)

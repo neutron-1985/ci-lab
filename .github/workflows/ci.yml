@@ -118,20 +118,20 @@ jobs:
     timeout-minutes: 5
     outputs:
       services: ${{ steps.pick.outputs.services }}
+      folders: ${{ steps.pick.outputs.folders }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 2
       - id: pick
+        shell: bash
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            services=$(python3 scripts/select_services.py HEAD^1 HEAD)
+            python3 scripts/select_services.py HEAD^1 HEAD | tee -a "$GITHUB_OUTPUT"
           else
-            services=$(python3 scripts/select_services.py)
+            python3 scripts/select_services.py | tee -a "$GITHUB_OUTPUT"
           fi
-          echo "services=$services" >> "$GITHUB_OUTPUT"
-          echo "Выбраны: $services"
 
   service-test:
     needs: select
@@ -146,6 +146,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: ${{ fromJSON(needs.select.outputs.folders)[matrix.service] }}
       - env:
           SERVICE: ${{ matrix.service }}
         run: python3 -m unittest discover -s "services/$SERVICE" -v

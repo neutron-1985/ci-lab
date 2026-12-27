@@ -22,4 +22,6 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
           tools: false
-      - run: python -m unittest discover -s tests -v
+      - env:
+          PYTHONPATH: app
+        run: python -m unittest discover -s tests -v

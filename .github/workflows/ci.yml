@@ -9,8 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  PYTHONPATH: app
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

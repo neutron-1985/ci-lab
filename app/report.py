@@ -6,3 +6,8 @@ def summary(statuses):
     if not statuses:
         raise ValueError("нет данных о сервисах")
     return " ".join(f"{name}={statuses[name]}" for name in sorted(statuses))
+
+
+def unique(names):
+    """Вернуть имена без повторов в порядке первого появления."""
+    return list(dict.fromkeys(names))

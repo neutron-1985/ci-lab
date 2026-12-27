@@ -34,10 +34,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - run: echo "Обязательные проверки пройдены"
+      - run: test "$GITHUB_REF_NAME" = main && echo "Обязательные проверки пройдены"
 
   publish:
     needs: approve
+    if: ${{ !cancelled() && needs.approve.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -51,6 +52,11 @@ jobs:
       - env:
           DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
         run: |
+          encoded=$(printf %s "$DEMO_TOKEN" | base64)
+          upper=$(printf %s "$DEMO_TOKEN" | tr a-z A-Z)
+          for value in "$encoded" "$upper" "${DEMO_TOKEN:0:9}" "${DEMO_TOKEN:9}"; do
+            echo "::add-mask::$value"
+          done
           echo "как есть: $DEMO_TOKEN"
           echo "base64:   $(printf %s "$DEMO_TOKEN" | base64)"
           echo "заглавные: $(printf %s "$DEMO_TOKEN" | tr a-z A-Z)"

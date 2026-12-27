@@ -9,26 +9,39 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Получить код
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Показать, что проверяем
-        env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          echo "событие:  $GITHUB_EVENT_NAME ($GITHUB_REF)"
-          echo "проверяю: $(git rev-parse HEAD)"
-          echo "head SHA: $HEAD_SHA"
-      - name: Тесты
-        run: PYTHONPATH=app python3 -m unittest discover -s tests -v
-      - name: Заголовок
-        if: ${{ github.event_name == 'pull_request' }}
-        env:
-          TITLE: ${{ github.event.pull_request.title }}
-        run: echo "Проверяем $TITLE"
+      - run: python3 -m compileall -q app tests
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: PYTHONPATH=app python -m unittest discover -s tests -v
+
+  gate:
+    needs: [lint, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "Все проверки пройдены"

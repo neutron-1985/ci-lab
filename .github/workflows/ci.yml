@@ -15,7 +15,6 @@ concurrency:
 
 jobs:
   lint:
-    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -23,6 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m compileall -q app tests
+      - run: sleep 120
 
   test:
     runs-on: ubuntu-24.04

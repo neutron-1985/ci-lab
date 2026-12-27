@@ -7,9 +7,15 @@ ROOT = Path(__file__).parents[1]
 
 
 def split(files, times, count):
-    """Разделить файлы на count частей."""
-    size = -(-len(files) // count)
-    return [files[i * size:(i + 1) * size] for i in range(count)]
+    """Разделить файлы на count частей, близких по времени."""
+    unknown = max(times.values(), default=0)
+    parts = [[] for _ in range(count)]
+    load = [0] * count
+    for name in sorted(files, key=lambda f: (-times.get(f, unknown), f)):
+        i = load.index(min(load))
+        parts[i].append(name)
+        load[i] += times.get(name, unknown)
+    return parts
 
 
 if __name__ == "__main__":

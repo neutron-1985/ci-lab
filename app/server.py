@@ -15,7 +15,7 @@ def reply(path, version):
     if path == "/health":
         return 200, {"ok": True}
     if path == "/":
-        return 200, {"summary": summary(STATUSES)}
+        return 200, {"version": version, "summary": summary(STATUSES)}
     return 404, {"error": "нет такого адреса"}
 
 

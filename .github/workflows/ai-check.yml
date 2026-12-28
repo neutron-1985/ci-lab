@@ -1,0 +1,24 @@
+name: Проба проверки
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      checks: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - run: |
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name=ai-review -f head_sha="$SHA" \
+            -f status=completed -f conclusion=neutral \
+            -f 'output[title]=Подсказки помощника' -f 'output[summary]=Замечаний: 1. Это не решение о слиянии.' \
+            -F 'output[annotations][][path]=app/ping.py' -F 'output[annotations][][start_line]=6' \
+            -F 'output[annotations][][end_line]=6' -f 'output[annotations][][annotation_level]=notice' \
+            -f 'output[annotations][][message]=Проверь адрес узла.' --jq '[.name,.conclusion,.app.slug]|@tsv'
